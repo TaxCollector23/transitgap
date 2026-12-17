@@ -1,18 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "index.py": {
-      "maxDuration": 60
-    }
-  },
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/app",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/app/:path*",
-      "destination": "/index.html"
+      "source": "/(.*)",
+      "destination": "https://transitgap.onrender.com/$1",
+      "permanent": true
     }
   ]
 }

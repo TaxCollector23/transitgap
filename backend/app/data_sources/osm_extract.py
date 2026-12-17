@@ -16,9 +16,11 @@ from shapely.ops import transform
 
 
 NORCAL_URL = "https://download.geofabrik.de/north-america/us/california/norcal-latest.osm.pbf"
+SANJOSE_URL = "https://download.bbbike.org/osm/bbbike/SanJose/SanJose.osm.pbf"
 
 
-def graph_from_extract(path: Path, boundary, *, remove_source: bool = False):
+def graph_from_extract(path: Path, boundary, *, remove_source: bool = False,
+                       source_url: str | None = None):
     # Apply OSMnx's actual walk filter so the extract and Overpass paths use
     # the same highway/access policy. Reject unsupported syntax explicitly.
     network_filter = ox._overpass._get_network_filter("walk")
@@ -101,6 +103,8 @@ def graph_from_extract(path: Path, boundary, *, remove_source: bool = False):
         finally:
             del graph.copy
     graph = ox.truncate.truncate_graph_polygon(graph, boundary, truncate_by_edge=False)
-    graph.graph.update(source="OpenStreetMap via Geofabrik Northern California", source_url=NORCAL_URL,
+    source_url = source_url or NORCAL_URL
+    source_name = "BBBike San Jose" if source_url == SANJOSE_URL else "Geofabrik Northern California"
+    graph.graph.update(source=f"OpenStreetMap via {source_name}", source_url=source_url,
                        walk_filter=network_filter)
     return graph

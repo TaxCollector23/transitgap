@@ -283,10 +283,27 @@ def load_graph(radius_m: int = DEFAULT_RADIUS_M, directory: Path | None = None,
         _configure_osmnx_tags()
         if refresh:
             logger.info("Refreshing the cached OpenStreetMap walking graph for radius %s m", radius_m)
-        if region == COUNTY_REGION and (extract := os.getenv("TRANSITGAP_OSM_PBF")):
+        if extract := os.getenv("TRANSITGAP_OSM_PBF"):
             from .data_sources.osm_extract import graph_from_extract
-            graph = graph_from_extract(Path(extract), load_county_boundary(),
-                                       remove_source=os.getenv("TRANSITGAP_DISPOSABLE_PBF") == "1")
+            if region == COUNTY_REGION:
+                boundary = load_county_boundary()
+                source_url = os.getenv("TRANSITGAP_OSM_SOURCE_URL", "")
+            else:
+                from pyproj import Transformer
+                from shapely.geometry import Point
+                from shapely.ops import transform
+                to_meters = Transformer.from_crs(4326, 26910, always_xy=True)
+                to_wgs84 = Transformer.from_crs(26910, 4326, always_xy=True)
+                boundary = transform(
+                    to_wgs84.transform,
+                    transform(to_meters.transform, Point(CENTER[1], CENTER[0])).buffer(radius_m),
+                )
+                source_url = os.getenv("TRANSITGAP_OSM_SOURCE_URL", "")
+            graph = graph_from_extract(
+                Path(extract), boundary,
+                remove_source=os.getenv("TRANSITGAP_DISPOSABLE_PBF") == "1",
+                source_url=source_url or None,
+            )
         elif region == COUNTY_REGION:
             graph = ox.graph_from_polygon(load_county_boundary(), network_type="walk", simplify=True, retain_all=True)
         else:

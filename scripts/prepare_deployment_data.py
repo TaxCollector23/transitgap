@@ -15,7 +15,7 @@ ox.settings.log_console = True
 from backend.app.data_loader import (COUNTY_RADIUS_M, COUNTY_REGION, DEFAULT_RADIUS_M, initialize,
                                     _download, _refresh_requested, _write_metadata, write_compact_graph)
 from backend.app.data_sources.sanjose import load_sidewalks
-from backend.app.data_sources.osm_extract import NORCAL_URL
+from backend.app.data_sources.osm_extract import NORCAL_URL, SANJOSE_URL
 
 county_graph = root / "backend" / "data" / "walk-network-santa-clara-county.graphml"
 if os.environ["TRANSITGAP_REGION"] == COUNTY_REGION and (not (county_graph.exists() or county_graph.with_suffix(".jsonl.gz").exists()) or _refresh_requested()) and not os.getenv("TRANSITGAP_OSM_PBF"):
@@ -24,6 +24,15 @@ if os.environ["TRANSITGAP_REGION"] == COUNTY_REGION and (not (county_graph.exist
     _download(NORCAL_URL, extract_path)
     os.environ["TRANSITGAP_OSM_PBF"] = str(extract_path)
     os.environ["TRANSITGAP_DISPOSABLE_PBF"] = "1"
+elif os.environ["TRANSITGAP_REGION"] == "diridon" and not os.getenv("TRANSITGAP_OSM_PBF"):
+    from backend.app.data_loader import graph_cache_path
+    if not graph_cache_path(root / "backend" / "data", DEFAULT_RADIUS_M, "diridon").exists() or _refresh_requested():
+        extract_path = Path(tempfile.gettempdir()) / "transitgap-sanjose.osm.pbf"
+        print("Downloading the BBBike San Jose OSM extract…", flush=True)
+        _download(SANJOSE_URL, extract_path)
+        os.environ["TRANSITGAP_OSM_PBF"] = str(extract_path)
+        os.environ["TRANSITGAP_OSM_SOURCE_URL"] = SANJOSE_URL
+        os.environ["TRANSITGAP_DISPOSABLE_PBF"] = "1"
 
 print(f"Preparing {os.environ['TRANSITGAP_REGION']} walking paths and VTA stops…", flush=True)
 graph, stops = initialize()

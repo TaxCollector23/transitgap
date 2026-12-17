@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: transitgap-api-preview
+    name: transitgap
     runtime: python
     plan: free
     region: oregon
@@ -18,7 +18,7 @@ services:
       - key: TRANSITGAP_ASYNC_STARTUP
         value: "1"
       - key: CORS_ORIGINS
-        value: https://transitgap.vercel.app
+        value: https://transitgap.onrender.com
       - key: OMP_NUM_THREADS
         value: "1"
       - key: TRANSITGAP_DATA_ARCHIVE_URL

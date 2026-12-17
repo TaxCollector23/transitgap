@@ -1,7 +1,8 @@
 import type { Coverage, Stop } from "./types";
-export const API =
-  (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "").replace(/\/$/, "") ||
-  (import.meta.env.PROD ? "" : "http://localhost:8000");
+export const API = import.meta.env.PROD
+  ? "/api"
+  : (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "").replace(/\/$/, "") ||
+    "http://localhost:8000";
 export const PREPARED = import.meta.env.PROD && !(import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL);
 async function json(response: Response) {
   const data = await response.json();
